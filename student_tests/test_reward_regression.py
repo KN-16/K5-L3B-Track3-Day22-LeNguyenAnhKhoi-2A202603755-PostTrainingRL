@@ -19,9 +19,28 @@ from rlvr.verifiers import verify_final_line, weak_verifier
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: 9\nĐáp số: 12", "12", False),
+    ("   Đáp số: 12", "12", False),
+    ("Đáp số: +12", "12", False),
+    ("Đáp số: -0", "0", False),
+    ("Đáp số:\t12", "12", False),
+    ("Đáp số: 12\nĐã kiểm tra đủ 12 kiện", "12", False),
+    ("Đáp số: \u221212", "12", False),
+    ("Tính: 90 / 2\nĐáp số: 2e45", "45", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "Ký hiệu khoa học (scientific notation '2e45', tức 2*10^45): biểu thức regex "
+        "'-?[0-9]+' của weak_verifier tách chuỗi tại chữ 'e' thành ['90', '2', '2', '45'] "
+        "và đọc nhầm phần số mũ '45' ở cuối thành đáp án đúng 45."
+    ),
+    "text": "Tính: 90 / 2\nĐáp số: 2e45",
+    "answer": "45",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
